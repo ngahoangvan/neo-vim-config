@@ -10,6 +10,7 @@ return {
       shade_terminals = true,
       shading_factor = 2,
       start_in_insert = true,
+      persist_mode = false,
       insert_mappings = true,
       persist_size = true,
       direction = "float",
@@ -72,7 +73,58 @@ return {
     vim.keymap.set("n", "<leader>tp", function()
       python:toggle()
     end, { desc = "Python REPL" })
-    vim.keymap.set("n", "<leader>tf", "<cmd>ToggleTerm direction=float<cr>", { desc = "Float Terminal" })
+    -- Several float terminals that share one spot: only the current one is shown, the title says which.
+    local floats, current = {}, 0
+    local function show(i)
+      for _, t in ipairs(floats) do
+        if t:is_open() then
+          t:close()
+        end
+      end
+      current = i
+      floats[i].display_name = (" Terminal %d/%d "):format(i, #floats)
+      floats[i]:open()
+    end
+    local function new_float()
+      local t
+      t = Terminal:new({
+        direction = "float",
+        on_exit = function()
+          for i, f in ipairs(floats) do
+            if f == t then
+              table.remove(floats, i)
+              current = math.min(current, #floats)
+              break
+            end
+          end
+        end,
+      })
+      table.insert(floats, t)
+      show(#floats)
+    end
+    local function toggle_float()
+      if #floats == 0 then
+        return new_float()
+      end
+      if floats[current]:is_open() then
+        floats[current]:close()
+      else
+        show(current)
+      end
+    end
+    local function cycle(step)
+      if #floats > 0 then
+        show((current - 1 + step) % #floats + 1)
+      end
+    end
+    vim.keymap.set("n", "<leader>tf", toggle_float, { desc = "Float Terminal" })
+    vim.keymap.set("n", "<leader>tN", new_float, { desc = "New Float Terminal" })
+    vim.keymap.set("n", "<leader>t]", function()
+      cycle(1)
+    end, { desc = "Next Float Terminal" })
+    vim.keymap.set("n", "<leader>t[", function()
+      cycle(-1)
+    end, { desc = "Previous Float Terminal" })
     vim.keymap.set(
       "n",
       "<leader>th",
@@ -81,11 +133,29 @@ return {
     )
     vim.keymap.set("n", "<leader>tv", "<cmd>ToggleTerm size=80 direction=vertical<cr>", { desc = "Vertical Terminal" })
 
-    -- Terminal mode mappings
-    vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
-    vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], { desc = "Go to left window" })
-    vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], { desc = "Go to lower window" })
-    vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], { desc = "Go to upper window" })
-    vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], { desc = "Go to right window" })
+    -- Buffer-local: global terminal maps also hit the fzf-lua picker and yazi, which run in terminals too.
+    vim.api.nvim_create_autocmd("TermOpen", {
+      pattern = "term://*toggleterm#*",
+      callback = function(ev)
+        local map = function(lhs, rhs, desc)
+          vim.keymap.set("t", lhs, rhs, { buffer = ev.buf, desc = desc })
+        end
+        map("<esc>", [[<C-\><C-n>]], "Exit terminal mode")
+        -- A float has no neighbours, so the shell gets the key there (Ctrl+L clears, Ctrl+K kills line, ...).
+        local function nav(key, dir)
+          return function()
+            if vim.api.nvim_win_get_config(0).relative ~= "" then
+              vim.api.nvim_chan_send(vim.b[ev.buf].terminal_job_id, vim.keycode(key))
+            else
+              vim.cmd.wincmd(dir)
+            end
+          end
+        end
+        map("<C-h>", nav("<C-h>", "h"), "Go to left window")
+        map("<C-j>", nav("<C-j>", "j"), "Go to lower window")
+        map("<C-k>", nav("<C-k>", "k"), "Go to upper window")
+        map("<C-l>", nav("<C-l>", "l"), "Go to right window")
+      end,
+    })
   end,
 }
