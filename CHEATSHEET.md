@@ -145,6 +145,27 @@ Errors:
 | `Space cd` | full message for this line |
 | `Space xx` | list all problems |
 
+## Markdown
+
+`.md` files show rendered: headings, bordered tables, no `**` or backticks.
+The line under the cursor shows raw text so you can edit it.
+
+| Key | Action |
+|---|---|
+| `Space um` | rendered / raw |
+| `Space cp` | live preview in browser (updates as you type), again to stop |
+
+In a PDF, `Space cp` opens it in your default PDF app (Preview).
+
+## Themes
+
+| Key | Action |
+|---|---|
+| `Space uC` | pick a theme with live preview (this session only) |
+
+Permanent default: `colorscheme = "..."` in `lua/plugins/colorscheme.lua`.
+Installed: `onedark`, `onedark_vivid`, `onedark_dark`, `onelight`, `tokyonight-night`, `-storm`, `-moon`, `-day`.
+
 ## Sessions (reopen files after quitting)
 
 Saved automatically per folder when you quit (`Space qq`).
