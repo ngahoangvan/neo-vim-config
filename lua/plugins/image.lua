@@ -53,6 +53,9 @@ return {
         vim.keymap.set("n", "[p", function()
           go(-1)
         end, { buffer = buf, desc = "Previous PDF Page" })
+        vim.keymap.set("n", "<leader>cp", function()
+          vim.ui.open(file)
+        end, { buffer = buf, desc = "Open PDF in Default App" })
         if pages > 1 then
           vim.notify(
             ("Page 1/%d  ·  ]p next, [p previous"):format(pages),
