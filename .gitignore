@@ -6,3 +6,8 @@ debug
 foo.*
 *.log
 data
+
+# Written by OmniWM App Theming
+lua/omniwm.lua
+colors/omniwm.lua
+.DS_Store
