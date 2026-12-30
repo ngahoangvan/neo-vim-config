@@ -3,7 +3,14 @@
 `Space` is the leader key. Press `Space` and wait: a popup lists what you can press next.
 `Space sk` searches every shortcut.
 
-## The ten to learn first
+**Contents:** [Basics](#basics) · [Find and open files](#find-and-open-files) · [File tree](#file-tree-space-e) ·
+[Yazi](#yazi-file-manager) · [Open files](#open-files-the-tabs-at-the-top) · [Splits](#splits) ·
+[Terminal](#terminal) · [Code](#code-python-ty-jsts-tsrs) · [Markdown, images and PDFs](#markdown-images-and-pdfs) ·
+[Themes](#themes) · [Sessions](#sessions-reopen-files-after-quitting) · [When something breaks](#when-something-breaks)
+
+## Basics
+
+The ten to learn first:
 
 | Key | Action |
 |---|---|
@@ -18,7 +25,9 @@
 | `Space \|` | split side by side |
 | `Ctrl+s` | save |
 
-## Find files and text
+`Space qq` quits; your open files are saved as a [session](#sessions-reopen-files-after-quitting).
+
+## Find and open files
 
 | Key | Action |
 |---|---|
@@ -34,25 +43,32 @@ Inside the picker:
 | `Ctrl+j` / `Ctrl+k` | down / up |
 | `Enter` | open |
 | `Ctrl+v` / `Ctrl+s` | open in side-by-side / top-bottom split |
-| `Alt+h` | toggle hidden files |
-| `Alt+i` | toggle gitignored files (`.env`, `__pycache__`) |
+| `Alt+i` | toggle gitignored files (`docs/`, `.env`, `__pycache__`) |
+| `Alt+h` | toggle hidden files; **taken by OmniWM** (focus left), so it doesn't reach nvim |
 | `Ctrl+f` / `Ctrl+b` | scroll preview down / up |
 | `F4` | show / hide preview |
 | `Esc` | close |
 
-Images and PDFs (first page) show in the preview.
-In an opened image: `Ctrl+d` / `Ctrl+u` scroll half a page, `gg` / `G` jump to top / bottom.
-In an opened PDF: `]p` / `[p` next / previous page, `5]p` jumps 5 pages.
-`:!open %` opens it in macOS Preview, for zooming.
-If `Alt` types odd characters: iTerm2 > Settings > Profiles > Keys > Left Option key > `Esc+`.
+Hidden files are already included by default. `Alt` needs iTerm2 > Settings > Profiles > Keys > Left Option key > `Esc+`.
+
+Open by path (works outside the project, which `Space Space` doesn't search):
+
+| Key | Action |
+|---|---|
+| `:e /full/path` | open file; `Tab` completes, `~` = home, new path = new file on `:w` |
+| `:e ` then `Ctrl+r` `+` | paste the copied path, then `Enter` |
+| `gf` | open the path under the cursor; `Ctrl+o` to come back |
+| `:vsplit /path` / `:split /path` | open in side-by-side / top-bottom split |
 
 ## File tree (`Space e`)
+
+Opens automatically when nvim starts. `Ctrl+h` goes into it, `Ctrl+l` back to the file.
 
 | Key | Action |
 |---|---|
 | `l` / `h` | open / close folder |
 | `s` / `S` | open in side-by-side / top-bottom split |
-| `Shift+h` | show / hide hidden files |
+| `Shift+h` | show / hide hidden and gitignored files (shown, dimmed, by default) |
 | `a` / `r` / `d` | add / rename / delete |
 | `y` / `x` / `p` | copy / cut / paste |
 | `P` | toggle preview |
@@ -71,6 +87,8 @@ If `Alt` types odd characters: iTerm2 > Settings > Profiles > Keys > Left Option
 | `Space` | select file (then open several at once) |
 | `q` | close |
 | `F1` | help |
+
+Inside nvim, yazi previews images as coloured blocks; run `yazi` in its own iTerm2 tab for sharp previews.
 
 ## Open files (the "tabs" at the top)
 
@@ -93,6 +111,7 @@ If `Alt` types odd characters: iTerm2 > Settings > Profiles > Keys > Left Option
 | `Space \|` | split side by side |
 | `Space -` | split top and bottom |
 | `Ctrl+h` `Ctrl+j` `Ctrl+k` `Ctrl+l` | move left / down / up / right |
+| `Ctrl+w` `p` | back to the previous window (also gets you back into a picker) |
 | `Space wd` | close split |
 | `Space wm` | zoom split, again to restore |
 | `Ctrl+w` `o` | keep only this split |
@@ -101,24 +120,28 @@ If `Alt` types odd characters: iTerm2 > Settings > Profiles > Keys > Left Option
 
 ## Terminal
 
+Hiding a terminal keeps its shell and anything running in it. Typing `exit` ends it.
+Entering a terminal always starts in typing mode.
+
+Bottom terminal:
+
 | Key | Action |
 |---|---|
-| `Space th` | open at the bottom, again to close |
-| `Ctrl+\` | hide / show, from anywhere |
-| `Ctrl+k` / `Ctrl+j` | go to file / back to terminal |
+| `Space th` | open / close |
+| `Ctrl+k` / `Ctrl+j` | go to the window above / back to the terminal (`Ctrl+w p` if you land in the tree) |
 | `Esc` | stop typing (scroll, copy); `i` to type again |
-
-Hiding keeps the shell and anything running in it. `exit` ends it.
 
 Floating terminals (title shows which one, e.g. `Terminal 2/3`):
 
 | Key | Action |
 |---|---|
 | `Space tf` | show / hide |
+| `Ctrl+\` | hide / show, from anywhere, even while typing |
 | `Space tN` | new one |
 | `Space t]` / `Space t[` | next / previous |
 
-Inside a terminal, press `Esc` first, then the `Space` key.
+In a float, `Ctrl+h/j/k/l` go to the shell (`Ctrl+L` clears the screen).
+Inside any terminal, press `Esc` before a `Space` key.
 
 ## Code (Python: ty, JS/TS: tsrs)
 
@@ -145,17 +168,25 @@ Errors:
 | `Space cd` | full message for this line |
 | `Space xx` | list all problems |
 
-## Markdown
+## Markdown, images and PDFs
 
-`.md` files show rendered: headings, bordered tables, no `**` or backticks.
+Markdown (`.md`) shows rendered: headings, bordered tables, no `**` or backticks.
 The line under the cursor shows raw text so you can edit it.
 
 | Key | Action |
 |---|---|
 | `Space um` | rendered / raw |
-| `Space cp` | live preview in browser (updates as you type), again to stop |
+| `Space cp` | live preview in the browser (updates as you type), again to stop |
 
-In a PDF, `Space cp` opens it in your default PDF app (Preview).
+Images and PDFs show in the picker preview (PDFs: first page only) and open in nvim:
+
+| Key | Action |
+|---|---|
+| `Ctrl+d` / `Ctrl+u` | scroll half a page |
+| `gg` / `G` | top / bottom |
+| `]p` / `[p` | next / previous PDF page; `5]p` jumps 5 pages |
+| `Space cp` | open the PDF in Preview (zoom, search, all pages) |
+| `:!open %` | open any image or PDF in its default macOS app |
 
 ## Themes
 
@@ -168,7 +199,7 @@ Installed: `onedark`, `onedark_vivid`, `onedark_dark`, `onelight`, `tokyonight-n
 
 ## Sessions (reopen files after quitting)
 
-Saved automatically per folder when you quit (`Space qq`).
+Saved automatically per folder when you quit (`Space qq`). Start nvim in the same folder to restore.
 
 | Key | Action |
 |---|---|
@@ -186,6 +217,7 @@ Saved automatically per folder when you quit (`Space qq`).
 | `:checkhealth vim.lsp` | see which server is running, and its root folder |
 | `:Mason` | update ty |
 | `npm install -g tsrs` | update tsrs (run in the shell) |
+| `:Lazy` | update or inspect plugins |
 
 **Python imports not resolving?** ty looks for a `.venv` in the project root.
 For any other name, put this in `ty.toml` at the root:
